@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoCAD — Текст и таблицы | Рабочий лист</title>
+<style>
+  :root {
+    --orange: #FF8C00;
+    --orange-light: #FFB347;
+    --orange-pale: #FFF3E0;
+    --green: #2E7D32;
+    --green-light: #43A047;
+    --green-pale: #E8F5E9;
+    --navy: #0D2B4E;
+    --navy-mid: #1565C0;
+    --navy-pale: #E3F2FD;
+    --yellow: #FFC107;
+    --yellow-pale: #FFFDE7;
+    --white: #FFFFFF;
+    --gray: #F5F5F5;
+    --text: #212121;
+    --shadow: 0 4px 16px rgba(13,43,78,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #e8f5e9 0%, #fff3e0 50%, #e3f2fd 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 40px 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 60%, var(--green) 100%);
+    color: #fff;
+    padding: 28px 32px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 240px; height: 240px;
+    background: rgba(255,140,0,0.18);
+    border-radius: 50%;
+  }
+  .header-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .header-icon { font-size: 3rem; }
+  .header-title h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: 0.5px; }
+  .header-title p { font-size: 0.98rem; opacity: 0.88; margin-top: 4px; }
+  .badge-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.82rem;
+    color: #fff;
+  }
+  .badge.orange { background: var(--orange); border-color: var(--orange); }
+  .badge.green  { background: var(--green-light); border-color: var(--green-light); }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 18px 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+  @media(max-width:900px){ .grid-2{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr 1fr;} }
+  @media(max-width:560px){ .grid-3{grid-template-columns:1fr;} }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 22px 22px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-orange { border-top: 5px solid var(--orange); }
+  .card-green  { border-top: 5px solid var(--green-light); }
+  .card-navy   { border-top: 5px solid var(--navy-mid); }
+  .card-yellow { border-top: 5px solid var(--yellow); }
+
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-header .icon { font-size: 1.7rem; }
+  .card-header h2 { font-size: 1.12rem; font-weight: 700; color: var(--navy); }
+  .card-header .sub { font-size: 0.8rem; color: #777; font-weight: 400; }
+
+  /* SECTION TITLES */
+  .section-title {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 1.22rem; font-weight: 800;
+    color: var(--navy);
+    margin: 30px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 3px solid var(--orange);
+  }
+  .section-title .sticon { font-size: 1.5rem; }
+
+  /* THEORY BLOCKS */
+  .theory-block {
+    background: var(--navy-pale);
+    border-left: 5px solid var(--navy-mid);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .theory-block h3 {
+    font-size: 1rem; font-weight: 700;
+    color: var(--navy-mid);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .theory-block p, .theory-block li {
+    font-size: 0.9rem; line-height: 1.65;
+    color: #2c3e50;
+  }
+  .theory-block ul { padding-left: 18px; }
+  .theory-block li { margin-bottom: 4px; }
+
+  /* COMPARISON TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+  .compare-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .compare-table th:first-child { border-radius: 8px 0 0 0; }
+  .compare-table th:last-child  { border-radius: 0 8px 0 0; }
+  .compare-table td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+  .compare-table tr:nth-child(even) td { background: var(--gray); }
+  .compare-table tr:hover td { background: var(--orange-pale); }
+
+  /* STEPS */
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li {
+    counter-increment: step;
+    display: flex; gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    font-size: 0.9rem; line-height: 1.55;
+  }
+  .steps li::before {
+    content: counter(step);
+    background: var(--orange);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    min-width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .steps.green li::before { background: var(--green-light); }
+  .steps.navy li::before { background: var(--navy-mid); }
+
+  /* PRACTICE TASKS */
+  .task-card {
+    background: linear-gradient(135deg, #fffde7 0%, #fff8e1 100%);
+    border: 2px solid var(--yellow);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .task-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -14px; left: 20px;
+    background: var(--orange);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 3px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .task-card h3 {
+    font-size: 1rem; font-weight: 700;
+    color: var(--navy); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .task-card p, .task-card li { font-size: 0.9rem; line-height: 1.6; color: #333; }
+  .task-card ul { padding-left: 18px; }
+  .task-card li { margin-bottom: 5px; }
+
+  .task-card.green-task {
+    background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+    border-color: var(--green-light);
+  }
+  .task-card.green-task::before { background: var(--green-light); }
+
+  .task-card.navy-task {
+    background: linear-gradient(135deg, #e3f2fd 0%, #e8eaf6 100%);
+    border-color: var(--navy-mid);
+  }
+  .task-card.navy-task::before { background: var(--navy-mid); }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 0.89rem; line-height: 1.55;
+    padding: 5px 0; border-bottom: 1px dashed #ddd;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li .ch-icon { font-size: 1.1rem; margin-top: 1px; flex-shrink: 0; }
+
+  /* GOST TABLE */
+  .gost-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .gost-table th {
+    background: var(--green);
+    color: #fff;
+    padding: 8px 10px;
+    text-align: center;
+    border: 1px solid #388e3c;
+  }
+  .gost-table td {
+    border: 1px solid #a5d6a7;
+    padding: 7px 10px;
+    text-align: center;
+    background: #fff;
+  }
+  .gost-table tr:nth-child(even) td { background: var(--green-pale); }
+  .gost-table td.label { text-align: left; font-weight: 600; color: var(--navy); }
+
+  /* SPEC TABLE DEMO */
+  .spec-demo { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 10px; }
+  .spec-demo th {
+    background: var(--navy-mid);
+    color: #fff;
+    border: 1px solid var(--navy);
+    padding: 6px 8px;
+    font-weight: 600;
+  }
+  .spec-demo td {
+    border: 1px solid #90a4ae;
+    padding: 5px 8px;
+    background: #fafafa;
+    height: 22px;
+  }
+  .spec-demo .title-row td {
+    background: var(--navy-pale);
+    font-weight: 700;
+    text-align: center;
+    color: var(--navy);
+  }
+nav.menu a{
+  text-decoration:none;color:white;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  padding:9px 16px;border-radius:14px;
+  font-size:.9rem;font-weight:600;transition:.22s;
+}
+nav.menu a:hover{
+  transform:translateY(-2px);
+  background:linear-gradient(135deg,var(--orange),var(--green));
+  box-shadow:0 4px 14px rgba(243,156,18,.35);
+}
+  /* TEST BUTTON */
+  .test-banner {
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%);
+    border-radius: 16px;
+    padding: 22px 26px;
+    display: flex; align-items: center; gap: 18px;
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+  .test-banner .tb-icon { font-size: 2.8rem; }
+  .test-banner .tb-text h2 { color: #fff; font-size: 1.15rem; font-weight: 800; }
+  .test-banner .tb-text p { color: rgba(255,255,255,0.9); font-size: 0.88rem; margin-top: 4px; }
+  .test-btn {
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+  .test-btn:hover { background: #0a1e35; transform: translateY(-2px); }
+
+  /* TIPS */
+  .tip {
+    background: var(--orange-pale);
+    border-left: 4px solid var(--orange);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    margin-top: 10px;
+    color: #5d3200;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .tip .tip-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* KEY BADGE */
+  .key {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    padding: 2px 9px;
+    border-radius: 5px;
+    margin: 0 2px;
+    font-weight: 700;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 28px 18px 10px;
+    font-size: 0.82rem;
+    color: #888;
+  }
+
+  /* SVG DECORATIONS inline */
+  .svg-deco { display: inline-block; vertical-align: middle; }
+
+  /* PROGRESS TRACKER */
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { font-size: 0.82rem; color: #555; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 10px; background: #e0e0e0; border-radius: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; }
+  .pf-orange { background: linear-gradient(90deg, var(--orange), var(--orange-light)); }
+  .pf-green  { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+  .pf-navy   { background: linear-gradient(90deg, var(--navy), var(--navy-mid)); }
+
+  /* HIGHLIGHT */
+  .hl-orange { background: var(--orange-pale); padding: 1px 6px; border-radius: 4px; color: var(--orange); font-weight: 700; }
+  .hl-green  { background: var(--green-pale); padding: 1px 6px; border-radius: 4px; color: var(--green); font-weight: 700; }
+  .hl-navy   { background: var(--navy-pale); padding: 1px 6px; border-radius: 4px; color: var(--navy-mid); font-weight: 700; }
+
+  /* ACCORDION */
+  details { margin-bottom: 10px; }
+  summary {
+    cursor: pointer;
+    background: var(--navy-pale);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--navy);
+    list-style: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+  }
+  summary:hover { background: var(--navy-mid); color: #fff; }
+  details[open] summary { background: var(--navy-mid); color: #fff; border-radius: 8px 8px 0 0; }
+  .details-body {
+    background: #f9f9f9;
+    border: 1px solid #c5cae9;
+    border-radius: 0 0 8px 8px;
+    padding: 14px 16px;
+    font-size: 0.89rem; line-height: 1.65;
+  }
+  .details-body ul { padding-left: 18px; }
+  .details-body li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="container" style="padding-top:0;padding-bottom:0;">
+    <div class="header-row">
+      <div class="header-icon">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="56" height="56" rx="14" fill="rgba(255,255,255,0.15)"/>
+          <text x="10" y="40" font-size="34" font-family="Arial" fill="white" font-weight="bold">А</text>
+          <rect x="34" y="18" width="14" height="3" rx="1.5" fill="#FFC107"/>
+          <rect x="34" y="25" width="10" height="3" rx="1.5" fill="#FF8C00"/>
+          <rect x="34" y="32" width="12" height="3" rx="1.5" fill="#43A047"/>
+        </svg>
+      </div>
+      <div class="header-title">
+        <h1>📐 Работа с текстом и таблицами в AutoCAD</h1>
+        <p>Настройка текстового стиля по ГОСТ · Рабочий лист для студентов колледжа</p>
+      </div>
+    </div>
+    <nav class="menu">
+ 
+    <div class="badge-row">
+    
+   <a href="#theory">   <span class="badge orange">📚 Теория</span></a>
+     <a href="#practice">  <span class="badge green">🛠️ Практика</span></a>
+      
+    <a href="#quiz-section">  <span class="badge">🧪 Тест </span></a>
+    </div>
+  </div>
+</div>
+</nav>
+
+<div class="container">
+
+  <!-- MINI DASHBOARD CARDS -->
+  <div class="grid-2" style="margin-top:24px;">
+    
+    <div class="card card-green">
+      <div class="card-header">
+        <span class="icon">🎨</span>
+        <div>
+          <h2>Текстовые стили</h2>
+          <div class="sub">По ГОСТ 2.304–81</div>
+        </div>
+      </div>
+      <ul class="checklist">
+        <li><span class="ch-icon">✅</span>Шрифт GOST type B / GOST</li>
+        <li><span class="ch-icon">✅</span>Высота 2,5 / 3,5 / 5 мм</li>
+        <li><span class="ch-icon">✅</span>Угол наклона 15°</li>
+        <li><span class="ch-icon">✅</span>Степень растяжения 1.0</li>
+      </ul>
+    </div>
+    <div class="card card-navy">
+      <div class="card-header">
+        <span class="icon">📊</span>
+        <div>
+          <h2>Дроби</h2>
+          <div class="sub">Спецификация ГОСТ </div>
+        </div>
+      </div>
+      <img src="img/45.png" alt="3D Model of Support" style="width:100%; max-width:600px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); display:block; margin: 20px auto;">
+				
+    </div>
+      </div>
+  <!-- ДЕМО СПЕЦИФИКАЦИИ -->
+  <div class="card card-green" style="margin-top:22px;">
+    <div class="card-header">
+      <span class="icon">📋</span>
+      <h2>Демо: таблица «Спецификация» по ГОСТ </h2>
+    </div>
+    <table class="spec-demo">
+      <tr class="title-row"><td colspan="6">Спецификация</td></tr>
+      <tr>
+        <th style="width:8%">Поз.</th>
+        <th style="width:32%">Обозначение</th>
+        <th style="width:35%">Наименование</th>
+        <th style="width:5%">Кол.</th>
+        <th style="width:10%">Масса ед., кг</th>
+        <th style="width:10%">Примечание</th>
+      </tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="tip" style="margin-top:12px;">
+      <span class="tip-icon">📏</span>
+      Ширина столбцов (мм): 15 | 60 | 65 | 10 | 15 | 20 = <strong>185 мм</strong>. Высота строк: заголовок 15 мм, данные 8 мм.
+    </div>
+  </div>
+
+  <!-- ========== ТЕОРИЯ ========== -->
+  <div class="section-title" id="theory">
+    <span class="sticon">📖</span> РАЗДЕЛ 1: ТЕОРИЯ
+  </div>
+
+  <div class="grid-2">
+    <!-- Однострочный текст -->
+    <div>
+      <div class="theory-block">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect width="20" height="20" rx="5" fill="#FF8C00"/><text x="5" y="14" font-size="11" fill="white" font-weight="bold">T</text></svg>
+          Однострочный текст (TEXT / ДТЕКСТ)
+        </h3>
+        <p>Каждая строка является <strong>отдельным объектом</strong>. Применяется для коротких надписей, обозначений, размерных текстов.</p>
+        <ul style="margin-top:8px;">
+          <li>Ввод: вкладка <span class="hl-navy">Аннотации → Текст → Однострочный</span></li>
+          <li>Команда в строке: <span class="key">ДТЕКСТ</span> или <span class="key">TEXT</span></li>
+          <li>Редактирование: двойной щелчок ЛК по строке</li>
+          <li>После правки: <span class="key">Enter</span> → <span class="key">Esc</span></li>
+          <li>Строки из нескольких частей — перемещаются по отдельности</li>
+        </ul>
+        <div class="tip"><span class="tip-icon">💡</span>Вставить фрагмент из другого приложения можно через буфер обмена (<span class="key">Ctrl+V</span>).</div>
+      </div>
+
+      <div class="theory-block">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect width="20" height="20" rx="5" fill="#1565C0"/><text x="4" y="14" font-size="10" fill="white" font-weight="bold">M</text></svg>
+          Многострочный текст (МТЕКСТ / MTEXT)
+        </h3>
+        <p>Сложный объект — <strong>единый блок абзацев</strong>, автоматически форматируемый внутри прямоугольной области.</p>
+        <ul style="margin-top:8px;">
+          <li>Команда: <span class="key">МТЕКСТ</span> или <span class="key">MTEXT</span></li>
+          <li>Задаётся двумя угловыми точками ограничительной рамки</li>
+          <li>Встроенный <strong>оперативный редактор</strong> (как в Word)</li>
+          <li>При перемещении — все строки двигаются <strong>вместе</strong></li>
+        </ul>
+        <p style="margin-top:8px;font-weight:700;color:var(--navy-mid);">Возможности МТЕКСТ:</p>
+        <ul>
+          <li>🎨 Непрозрачный фон с цветом</li>
+          <li>📋 Маркированные и нумерованные списки</li>
+          <li>⚙️ Специальные символы: ∅ (диаметр), °, √</li>
+          <li>📥 Импорт внешних TXT-файлов</li>
+          <li>📐 Создание дробей и допусков</li>
+          <li>🔡 Изменение регистра одним кликом</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Сравнение + стиль -->
+    <div>
+      <div class="card card-orange" style="margin-bottom:18px;">
+        <div class="card-header">
+          <span class="icon">⚖️</span>
+          <h2>Сравнение: TEXT vs MTEXT</h2>
+        </div>
+        <table class="compare-table">
+          <tr><th>Параметр</th><th>TEXT (однострочный)</th><th>MTEXT (многострочный)</th></tr>
+          <tr><td>Объект</td><td>Каждая строка — отдельно</td><td>Весь текст — единый</td></tr>
+          <tr><td>Форматирование</td><td>Базовое</td><td>Расширенное</td></tr>
+          <tr><td>Ограничение</td><td>Нет (свободно)</td><td>Прямоугольная рамка</td></tr>
+          <tr><td>Списки</td><td>❌</td><td>✅</td></tr>
+          <tr><td>Импорт файла</td><td>❌</td><td>✅</td></tr>
+          <tr><td>Спецсимволы</td><td>Коды (%%d, %%c)</td><td>Меню вставки</td></tr>
+          <tr><td>Перемещение</td><td>По строкам</td><td>Всё сразу</td></tr>
+        </table>
+      </div>
+
+      <div class="theory-block" style="background:var(--green-pale); border-color:var(--green-light);">
+        <h3 style="color:var(--green);">
+          🎨 Настройка стиля текста по ГОСТ
+        </h3>
+        <p><strong>Путь:</strong> Аннотации → стрелка ↘ → окно <span class="hl-green">Стили текста</span></p>
+        <br>
+        <table class="gost-table">
+          <tr><th>Параметр</th><th>Значение по ГОСТ </th></tr>
+          <tr><td class="label">Шрифт</td><td>GOST type B / ISOCPEUR</td></tr>
+          <tr><td class="label">Высота символов</td><td>2,5 / 3,5 / 5 / 7 мм</td></tr>
+          <tr><td class="label">Угол наклона</td><td>0° (прямой) или 15°</td></tr>
+          <tr><td class="label">Степень растяжения</td><td>1.0</td></tr>
+          <tr><td class="label">Перевёрнутый</td><td>Нет</td></tr>
+          <tr><td class="label">Вертикальный</td><td>Нет</td></tr>
+        </table>
+        <div class="tip" style="margin-top:10px;"><span class="tip-icon">⚠️</span>Если высота текста задана в стиле = 0, её можно задавать при каждом вводе.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- АККОРДЕОН: ввод МТЕКСТ пошагово -->
+  <div style="margin-top:20px;">
+    <details>
+      <summary>📋 Пошаговый порядок ввода многострочного текста</summary>
+      <div class="details-body">
+        <ol class="steps" style="list-style:none;padding:0;">
+          <li>Перейти: <span class="hl-navy">Аннотации → Текст → Многострочный текст</span> или ввести <span class="key">МТЕКСТ</span></li>
+          <li>Щёлкнуть ЛК в точке первого угла ограничительной рамки</li>
+          <li>Растянуть рамку до нужного размера (или задать ширину командой <span class="key">Ш</span>)</li>
+          <li>В оперативном редакторе ввести текст</li>
+          <li>При необходимости — выбрать шрифт, высоту, выравнивание на ленте</li>
+          <li>Нажать <span class="key">ОК</span> или кликнуть вне редактора</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>📋 Пошаговый порядок создания таблицы-спецификации</summary>
+      <div class="details-body">
+        <ol class="steps green" style="list-style:none;padding:0;">
+          <li>Команда: <span class="hl-green">Аннотации → Таблицы → Таблица</span> или <span class="key">TABLE</span></li>
+          <li>В окне «Вставка таблицы» задать: 6 столбцов, 10+ строк данных, ширину столбца 30,83 мм (общая 185 мм)</li>
+          <li>Первая строка = «Название» → ввести «Спецификация»</li>
+          <li>Вторая строка = «Заголовок» → ввести: Поз. / Обозначение / Наименование / Кол. / Масса ед.,кг / Примечание</li>
+          <li>Открыть окно Свойств <span class="key">Ctrl+1</span></li>
+          <li>Выделить 1-й столбец → Ширина ячейки = <strong>15 мм</strong></li>
+          <li>Настроить ширину остальных: 60 / 65 / 10 / 15 / 20 мм</li>
+          <li>Высота строк: 1-я = <strong>15 мм</strong>, остальные = <strong>8 мм</strong></li>
+          <li>Проверить высоту текста в ячейках = <strong>2,5 мм</strong></li>
+          <li>Заполнить ячейки двойным щелчком ЛК</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>📋 Как создать новый текстовый стиль</summary>
+      <div class="details-body">
+        <ol class="steps navy" style="list-style:none;padding:0;">
+          <li>Аннотации → щёлкнуть стрелку ↘ вкладки → окно <strong>Стили текста</strong></li>
+          <li>Нажать кнопку <strong>Новый</strong></li>
+          <li>Ввести имя стиля (например: «ГОСТ_3.5»)</li>
+          <li>Нажать <span class="key">OK</span></li>
+          <li>Задать параметры: шрифт, высоту, наклон, растяжение</li>
+          <li>Нажать <strong>Применить</strong> → <strong>Закрыть</strong></li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- ========== ПРАКТИКА ========== -->
+  <div class="section-title" style="border-bottom-color:var(--green-light);" id="practice">
+    <span class="sticon">🛠️</span> РАЗДЕЛ 2: ПРАКТИЧЕСКИЕ ЗАДАНИЯ
+  </div>
+
+  <div style="background:var(--green-pale);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:0.9rem;border-left:5px solid var(--green-light);">
+    💬 <strong>Инструкция:</strong> Выполняйте задания последовательно. Перед каждым — прочитайте теоретический блок. После выполнения — отметьте ✅ в чек-листе контроля.
+  </div>
+
+  <!-- ЗАДАНИЕ 1 -->
+  <div class="task-card" data-num="📝 ЗАДАНИЕ 1 — Однострочный текст">
+    <h3>📝 Однострочный текст: надпись на чертеже</h3>
+    <p><strong>Цель:</strong> Освоить ввод и редактирование однострочного текста в AutoCAD.</p>
+    <ul>
+      <li>Откройте новый чертёж в AutoCAD</li>
+      <li>Введите команду <span class="key">TEXT</span> или выберите <span class="hl-orange">Аннотации → Текст → Однострочный</span></li>
+      <li>Укажите точку вставки в произвольном месте</li>
+      <li>Задайте высоту текста <strong>5 мм</strong>, угол поворота <strong>0°</strong></li>
+      <li>Введите строки:<br>
+        <em>«Разработал: (Ваша фамилия)»</em><br>
+        <em>«Проверил: Преподаватель»</em><br>
+        <em>«Дата: (сегодняшняя дата)»</em>
+      </li>
+      <li>Завершите ввод: <span class="key">Enter</span> → <span class="key">Esc</span></li>
+      <li>Отредактируйте вторую строку — измените имя двойным щелчком ЛК</li>
+      <li>Переместите одну строку отдельно командой <span class="key">MOVE</span></li>
+    </ul>
+    <div class="tip"><span class="tip-icon">✏️</span><strong>Типовое действие:</strong> Двойной щелчок по строке → правка → <span class="key">Enter</span> → <span class="key">Esc</span></div>
+  </div>
+
+  <!-- ЗАДАНИЕ 2 -->
+  <div class="task-card green-task" data-num="📄 ЗАДАНИЕ 2 — Многострочный текст">
+    <h3>📄 Многострочный текст: технические требования</h3>
+    <p><strong>Цель:</strong> Освоить ввод МТЕКСТ и форматирование с помощью встроенного редактора.</p>
+    <ul>
+      <li>Введите команду <span class="key">MTEXT</span> или выберите <span class="hl-green">Аннотации → Текст → Многострочный</span></li>
+      <li>Задайте ограничительную рамку: <strong>100×80 мм</strong></li>
+      <li>Введите заголовок жирным: <em>«Технические требования»</em> (высота 5 мм)</li>
+      <li>Создайте нумерованный список (3–4 пункта по вашей специальности)</li>
+      <li>Вставьте: Дроби 
+      <img src="img/45.png" alt="3D Model of Support" style="width:100%; max-width:600px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); display:block; margin: 20px auto;">
+      </li>
+      <li>Задайте фоновую заливку любого цвета</li>
+      <li>Измените регистр одной строки на ВЕРХНИЙ щелчком ЛК</li>
+      <li>Переместите весь блок — убедитесь, что все строки двигаются вместе</li>
+    </ul>
+    <div class="tip" style="background:var(--green-pale);border-color:var(--green-light);color:#1b5e20;">
+      <span class="tip-icon">💡</span><strong>Типовое действие:</strong> Вставка символа диаметра: кнопка «@» в редакторе → «Другие символы» → ∅, или ввести код <span class="key">%%c</span>
+    </div>
+  </div>
+
+  <!-- ЗАДАНИЕ 3 -->
+  <div class="task-card navy-task" data-num="🎨 ЗАДАНИЕ 3 — Настройка стиля по ГОСТ">
+    <h3>🎨 Создание текстового стиля по ГОСТ </h3>
+    <p><strong>Цель:</strong> Создать именованный текстовый стиль, соответствующий требованиям ГОСТ.</p>
+    <ul>
+      <li>Откройте: <span class="hl-navy">Аннотации → стрелка ↘ → Стили текста</span></li>
+      <li>Нажмите <strong>Новый</strong>, введите имя: <span class="hl-navy">«GOST_2.5»</span></li>
+      <li>Настройте параметры:
+        <ul>
+          <li>Шрифт: <strong>ISOCPEUR</strong> или <strong>GOST type B</strong></li>
+          <li>Высота: <strong>0</strong> (устанавливается при вводе)</li>
+          <li>Угол наклона: <strong>15°</strong></li>
+          <li>Степень растяжения: <strong>0.8</strong></li>
+          <li>«Перевёрнутый», «Вертикальный» — <strong>отключить</strong></li>
+        </ul>
+      </li>
+      <li>Нажмите <strong>Применить</strong></li>
+      <li>Создайте второй стиль «GOST_5» с высотой <strong>5 мм</strong></li>
+      <li>Введите однострочный текст обоими стилями и сравните результат</li>
+    </ul>
+    <div class="tip" style="background:var(--navy-pale);border-color:var(--navy-mid);color:var(--navy);">
+      <span class="tip-icon">⚙️</span><strong>Типовое действие:</strong> Переключение активного стиля — выпадающий список на ленте «Аннотации»
+    </div>
+  </div>
+
+  <!-- ЗАДАНИЕ 4 -->
+  <div class="task-card" data-num="📊 ЗАДАНИЕ 4 — Таблица-спецификация">
+    <h3>📊 Создание таблицы «Спецификация» по ГОСТ </h3>
+    <p><strong>Цель:</strong> Построить таблицу спецификации с заданными размерами и заполнить её данными.</p>
+    <ul>
+      <li>Введите команду <span class="key">TABLE</span> или: <span class="hl-orange">Аннотации → Таблицы → Таблица</span></li>
+      <li>В окне «Вставка таблицы»:
+        <ul>
+          <li>Число столбцов: <strong>6</strong></li>
+          <li>Число строк данных: <strong>10</strong></li>
+          <li>Ширина столбца: <strong>30,83 мм</strong> (предварительная)</li>
+        </ul>
+      </li>
+      <li>Первая строка → введите: <em>«Спецификация»</em></li>
+      <li>Вторая строка (заголовок) → заполните: Поз. | Обозначение | Наименование | Кол. | Масса ед.,кг | Примечание</li>
+      <li>Откройте <span class="key">Ctrl+1</span> → настройте ширину каждого столбца:
+        <ul>
+          <li>Столбец 1: <strong>15 мм</strong></li>
+          <li>Столбец 2: <strong>60 мм</strong></li>
+          <li>Столбец 3: <strong>65 мм</strong></li>
+          <li>Столбец 4: <strong>10 мм</strong></li>
+          <li>Столбец 5: <strong>15 мм</strong></li>
+          <li>Столбец 6: <strong>20 мм</strong></li>
+        </ul>
+      </li>
+      <li>Высота строк: строка заголовка <strong>15 мм</strong>, остальные <strong>8 мм</strong></li>
+      <li>Высота текста в ячейках — <strong>2,5 мм</strong></li>
+      <li>Заполните 3–5 строк данных (придумайте сами или из своего чертежа)</li>
+    </ul>
+    <!-- ДЕМО СПЕЦИФИКАЦИИ -->
+  <div class="card card-green" style="margin-top:22px;">
+       <table class="spec-demo">
+      <tr class="title-row"><td colspan="6">Спецификация</td></tr>
+      <tr>
+        <th style="width:8%">Поз.</th>
+        <th style="width:32%">Обозначение</th>
+        <th style="width:35%">Наименование</th>
+        <th style="width:5%">Кол.</th>
+        <th style="width:10%">Масса ед., кг</th>
+        <th style="width:10%">Примечание</th>
+      </tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="tip" style="margin-top:12px;">
+      <span class="tip-icon">📏</span>
+      Ширина столбцов (мм): 15 | 60 | 65 | 10 | 15 | 20 = <strong>185 мм</strong>. Высота строк: заголовок 15 мм, данные 8 мм.
+    </div>
+  </div>
+    <div class="tip"><span class="tip-icon">📏</span><strong>Типовое действие:</strong> Выделить столбец секущей рамкой (не захватывая вертикальные линии!) → в окне Свойств → Ширина ячейки</div>
+  </div>
+
+  <!-- ЗАДАНИЕ 5 (творческое) -->
+  <div class="task-card green-task" data-num="⭐ ЗАДАНИЕ 5 — Комплексное">
+    <h3>⭐ Комплексное задание: оформление листа чертежа</h3>
+    <p><strong>Цель:</strong> Применить все изученные инструменты в комплексе.</p>
+    <ul>
+      <li>Создайте новый лист А4 (210×297 мм) в AutoCAD</li>
+      <li>Заполните рамку и основную надпись (штамп)</li>
+      <li>Заполните основную надпись <span class="hl-orange">однострочным текстом</span> стилем GOST_2.5:
+        <ul>
+          <li>Название детали, обозначение, масштаб</li>
+          <li>ФИО разработчика и проверяющего</li>
+        </ul>
+      </li>
+      <li>Добавьте блок <span class="hl-green">Технические требования</span> многострочным текстом (не менее 3 пунктов, с нумерованным списком)</li>
+      <li>Создайте <span class="hl-navy">таблицу-спецификацию</span> по ГОСТ </li>
+     <img src="img/tablRazm.jpg" alt="3D Model of Support" style="width:100%; max-width:600px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); display:block; margin: 20px auto;">
+    </li>
+    <li>Заполните <span class="hl-navy">таблицу-спецификацию</span> по ГОСТ </li>
+     <img src="img/tabl1.jpg" alt="3D Model of Support" style="width:100%; max-width:600px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1); display:block; margin: 20px auto;">
+    </li>
+    </ul>
+    <div class="tip" style="background:var(--green-pale);border-color:var(--green-light);color:#1b5e20;">
+      <span class="tip-icon">🏆</span><strong>Критерии оценки:</strong> соответствие ГОСТ по размерам текста, правильная структура таблицы, читаемость, аккуратность оформления.
+    </div>
+  </div>
+
+  
+
+  <!-- СПРАВКА ПО КОМАНДАМ -->
+  <div class="section-title" style="border-bottom-color:var(--navy-mid);">
+    <span class="sticon">⌨️</span> ШПАРГАЛКА: КОМАНДЫ И ГОРЯЧИЕ КЛАВИШИ
+  </div>
+
+  <div class="grid-3">
+    <div class="card card-orange">
+      <div class="card-header"><span class="icon">📝</span><h2>Текст</h2></div>
+      <ul class="checklist">
+        <li><span class="ch-icon">⌨️</span><span class="key">TEXT</span> — однострочный</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">MTEXT</span> — многострочный</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">DDEDIT</span> — редактор текста</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">STYLE</span> — стили текста</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">%%c</span> — символ ∅</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">%%d</span> — символ °</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">%%p</span> — символ ±</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <div class="card-header"><span class="icon">📊</span><h2>Таблицы</h2></div>
+      <ul class="checklist">
+        <li><span class="ch-icon">⌨️</span><span class="key">TABLE</span> — создать таблицу</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">TABLESTYLE</span> — стили таблиц</li>
+        <li><span class="ch-icon">⌨️</span>2× ЛК — редактировать ячейку</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Tab</span> — след. ячейка</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Shift+Tab</span> — пред. ячейка</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Ctrl+1</span> — окно свойств</li>
+      </ul>
+    </div>
+    <div class="card card-navy">
+      <div class="card-header"><span class="icon">🔧</span><h2>Общие</h2></div>
+      <ul class="checklist">
+        <li><span class="ch-icon">⌨️</span><span class="key">Ctrl+Z</span> — отменить</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Ctrl+Y</span> — повторить</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Esc</span> — отмена команды</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Enter</span> — подтвердить</li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Ctrl+S</span> — сохранить</span></li>
+        <li><span class="ch-icon">⌨️</span><span class="key">Ctrl+1</span> — свойства объекта</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ТЕСТ BANNER -->
+  <div class="test-banner" id="quiz-section">
+    <div class="tb-icon">🧪</div>
+    <div class="tb-text">
+      <h2>Проверь свои знания — пройди тест!</h2>
+      <p>После изучения теории и выполнения практических заданий пройди онлайн-тест для самопроверки</p>
+    </div>
+    <a class="test-btn" href="https://wordwall.net/play/113634/938/298" target="_blank">
+      <svg width="20" height="20" fill="none" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" stroke="#fff" stroke-width="2"/><polygon points="8,7 14,10 8,13" fill="#fff"/></svg>
+      Пройти тест
+    </a>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-right:6px;"><circle cx="12" cy="12" r="11" fill="#FF8C00" opacity=".15"/><text x="6" y="16" font-size="11" fill="#FF8C00" font-weight="bold">AC</text></svg>
+  Рабочий лист «Текст и таблицы в AutoCAD» · 
+</div>
+
+</body>
+</html>
